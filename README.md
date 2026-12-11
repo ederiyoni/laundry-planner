@@ -121,33 +121,6 @@ Data synchronization between devices is a potential future feature.
 
 The application is designed as a lightweight web application without external dependencies.
 
-7. Deployment
-
-The application can be hosted using GitHub Pages.
-
-1. Upload the application file as "index.html".
-2. Open the repository Settings.
-3. Select Pages.
-4. Choose Deploy from a branch.
-5. Select the "main" branch.
-6. Select the root folder ("/").
-7. Save and access the published URL.
-
-8. Future Development
-
-Planned improvements include:
-
-- Advanced fabric compatibility knowledge base.
-- Support for garments containing multiple fabric types.
-- More accurate global optimization algorithms.
-- Care-label recognition.
-- Automatic fabric-softener recommendations.
-- Improved color-transfer and lint-transfer prevention.
-- Persistent backup and data synchronization.
-- Progressive Web App (PWA) support.
-- Laundry history and statistics.
-
-9. Safety Principles
 
 The application follows a conservative washing philosophy.
 
