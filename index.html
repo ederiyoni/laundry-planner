@@ -97,6 +97,19 @@ const fabrics={cotton:'כותנה',linen:'פשתן',polyester:'פוליאסטר'
 const colors={white:'לבן',light:'בהיר',dark:'כהה',colorful:'צבעוני'};
 const thicknesses={thin:'דק',regular:'רגיל',thick:'עבה'};
 const categories={clothing:'בגדים יומיומיים',towels:'מגבות',bedding:'מצעים',duvet:'פוך / שמיכת פוך',blanket:'שמיכות',sports:'בגדי ספורט',other:'פריט אחר'};
+// מפרט אפשרויות המכונה; כל הגדרת כביסה נבדקת מולו לפני החישוב.
+const MACHINE_OPTIONS={
+ COTTONS:{temps:[20,30,40,50,60],spins:[400,600,800,1000,1200,1400]},
+ SYNTHETICS:{temps:[20,30,40,50,60],spins:[400,600,800,1000,1200]},
+ DELICATES:{temps:[20,30,40],spins:[400,600,800,1000,1200]},
+ OUTDOOR:{temps:[20,30,40,50,60],spins:[400,600,800,1000,1200]},
+ JEANS:{temps:[20,30,40,50,60],spins:[400,600,800,1000,1200]},
+ 'WOOL/SILK':{temps:[30,40],spins:[400,600,800]},
+ DUVET:{temps:[40],spins:[400,600,800,1000,1200]},
+ 'ECO 40–60':{temps:[40],spins:[400,600,800,1000,1200,1400]}
+};
+function supportedProfiles(list){return list.filter(([program,temp,spin])=>{const spec=MACHINE_OPTIONS[program];return !!spec&&spec.temps.includes(temp)&&spec.spins.includes(spin)})}
+
 const profiles={
  cotton:[['COTTONS',30,800],['COTTONS',40,800],['COTTONS',60,800]],
  linen:[['COTTONS',30,600],['COTTONS',40,600]],
@@ -140,7 +153,7 @@ function intersectProfiles(base,fs){
  if(!fs.length||fs.includes('blend'))return [];
  return base.filter(p=>fs.every(f=>(profiles[f]||[]).some(q=>q.join('|')===p.join('|'))));
 }
-function getProfiles(x){
+function getRawProfiles(x){
  const c=categoryOf(x), fs=garmentFabrics(x);
  // פריטים נפחיים ותכליתיים מקבלים תוכנית ייעודית, אך רק להרכב מוכר ומתאים.
  if(c==='duvet') return fs.some(f=>['blend','wool','silk'].includes(f)) ? [] : [['DUVET',40,800]];
@@ -175,17 +188,35 @@ function commonProfiles(group){
  return getProfiles(group[0]).filter(p=>group.slice(1).every(x=>getProfiles(x).some(q=>q.join('|')===p.join('|'))));
 }
 function validGroup(group,mode){return group.every((a,i)=>group.slice(i+1).every(b=>compatible(a,b,mode)))&&commonProfiles(group).length>0}
+function getProfiles(x){return supportedProfiles(getRawProfiles(x))}
+
+let lastPlanMeta={proven:false,nodes:0};
 function optimize(items,mode){
- const profileCount=x=>commonProfiles([x]).length;const sorted=[...items].sort((a,b)=>profileCount(a)-profileCount(b));
- const greedy=[];for(const x of sorted){const bin=greedy.find(g=>validGroup([...g,x],mode));if(bin)bin.push(x);else greedy.push([x])}
- let best=greedy.map(g=>[...g]),bins=[],nodes=0,limit=250000;
- if(sorted.length<=18){function dfs(i){if(++nodes>limit||bins.length>=best.length)return;if(i===sorted.length){best=bins.map(g=>[...g]);return}
- const x=sorted[i],seen=new Set();for(const g of bins){const signature=g.map(y=>categoryOf(y)+'|'+garmentFabrics(y).join('+')+'|'+y.color+'|'+y.age+'|'+y.thickness+'|'+y.special).sort().join(';');if(seen.has(signature))continue;seen.add(signature);if(validGroup([...g,x],mode)){g.push(x);dfs(i+1);g.pop()}}
- bins.push([x]);dfs(i+1);bins.pop()}
- dfs(0)}
- return best.map(g=>{const choices=commonProfiles(g).sort((a,b)=>a[1]-b[1]||a[2]-b[2]);const p=choices[0];return {items:g,program:p?.[0],temp:p?.[1],spin:p?.[2]}})
+ const profileCount=x=>commonProfiles([x]).length;
+ const sorted=[...items].sort((a,b)=>profileCount(a)-profileCount(b));
+ const greedy=[];
+ for(const x of sorted){const bin=greedy.find(g=>validGroup([...g,x],mode));if(bin)bin.push(x);else greedy.push([x])}
+ let best=greedy.map(g=>[...g]),bins=[],nodes=0,limit=1000000,aborted=false;
+ if(sorted.length<=20){
+  function dfs(i){
+   if(++nodes>limit){aborted=true;return}
+   if(bins.length>=best.length)return;
+   if(i===sorted.length){best=bins.map(g=>[...g]);return}
+   const x=sorted[i],seen=new Set();
+   for(const g of bins){
+    const signature=g.map(y=>categoryOf(y)+'|'+garmentFabrics(y).join('+')+'|'+y.color+'|'+y.age+'|'+y.thickness+'|'+y.special).sort().join(';');
+    if(seen.has(signature))continue;seen.add(signature);
+    if(validGroup([...g,x],mode)){g.push(x);dfs(i+1);g.pop();if(aborted)return}
+   }
+   bins.push([x]);dfs(i+1);bins.pop();
+  }
+  dfs(0);
+ }
+ lastPlanMeta={proven:sorted.length<=20&&!aborted,nodes};
+ return best.map(g=>{const choices=commonProfiles(g).sort((a,b)=>a[1]-b[1]||a[2]-b[2]);const p=choices[0];return {items:g,program:p?.[0],temp:p?.[1],spin:p?.[2]}});
 }
 function calculate(){lastPlan=optimize(data.basket,document.getElementById('mode').value);render()}
+
 function softenerAdvice(items){
  const fabricsInLoad=[...new Set(items.flatMap(garmentFabrics))];
  const cats=[...new Set(items.map(categoryOf))];
@@ -200,13 +231,4 @@ function softenerAdvice(items){
  return {label:'אפשר להוסיף מרכך',detail:'לפי סוגי הבדים שהוזנו אין מניעה כללית. בבגדי ספורט מנדפי זיעה, מגבות ומיקרופייבר יש להימנע ממרכך אלא אם התווית מתירה זאת.'};
 }
 function renderResults(){const el=document.getElementById('results');if(!lastPlan){el.innerHTML='';return}
-el.innerHTML='<h2 style="margin-top:20px">תוצאות החלוקה</h2><p><strong>'+lastPlan.length+' מכונות</strong></p>'+lastPlan.map((m,i)=>{const soft=softenerAdvice(m.items);return `<div class="machine"><h3>מכונה ${i+1}</h3>${m.program?`<div class="setting"><span>תוכנית</span><strong>${m.program}</strong></div><div class="setting"><span>טמפרטורה</span><strong>${m.temp}°C</strong></div><div class="setting"><span>סחיטה</span><strong>${m.spin} סל"ד</strong></div>`:'<div class="warning">לא נמצאה תוכנית משותפת במאגר. נדרשת בדיקת תוויות והחלטה נפרדת.</div>'}<div class="setting"><span>מרכך</span><strong>${soft.label}</strong></div><div class="hint">${soft.detail}</div><ul>${m.items.map(x=>'<li>'+esc(x.name)+' <span class="meta">('+esc(categories[categoryOf(x)])+')</span></li>').join('')}</ul></div>`}).join('')+'<div class="hint">החלוקה מתחשבת בסוג הפריט, בהרכב הסיבים, בצבע, בגיל הבגד ובעובי. פוך מופרד; מגבות, מצעים, שמיכות, בגדים יומיומיים ובגדי ספורט אינם מעורבבים בין הקטגוריות. אם מספר הפריטים גדול, החיפוש מוגבל בזמן ולכן לא מובטח מינימום מתמטי גלובלי. המלצת המרכך כללית בלבד; הוראות התווית גוברות עליה.</div>'}
-document.getElementById('saveBtn').addEventListener('click',saveGarment);
-document.getElementById('basketOnlyBtn').addEventListener('click',addBasketOnly);
-document.getElementById('cancelEdit').addEventListener('click',resetForm);
-document.getElementById('calculateBtn').addEventListener('click',calculate);
-document.getElementById('clearBasket').addEventListener('click',()=>{data.basket=[];lastPlan=null;persist()});
-render();
-</script>
-</body>
-</html>
+el.innerHTML='<h2 style="margin-top:20px">תוצאות החלוקה</h2><p><strong>'+lastPlan.length+' מכונות</strong></p>'+lastPlan.map((
