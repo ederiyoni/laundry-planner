@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מנהל הכביסה שלי</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#18212f;background:#f4f6f9}
+*{box-sizing:border-box}body{margin:0;padding:22px 14px 40px}
+.app{max-width:760px;margin:auto}.header{margin-bottom:18px}
+h1{font-size:26px;margin:0 0 6px}.sub{color:#657184;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat,.panel,.garment,.machine{background:white;border:1px solid #e1e6ed;border-radius:14px}
+.stat{padding:13px}.stat strong{display:block;font-size:24px}.stat span{font-size:12px;color:#687386}
+.tabs{display:flex;gap:7px;margin-bottom:14px}.tabs button{flex:1}
+button{border:0;border-radius:10px;padding:11px 13px;font-size:14px;font-weight:600;cursor:pointer;background:#e8edf4;color:#243247}
+button.primary{background:#2459a6;color:white}button.danger{background:#fff0f0;color:#a52b2b}
+button:disabled{opacity:.45;cursor:not-allowed}.tabs button.active{background:#243f68;color:white}
+.panel{padding:17px;margin-bottom:13px}.panel h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 6px;color:#465367}
+input,select{width:100%;padding:11px;border:1px solid #cfd7e2;border-radius:9px;background:white;font-size:15px;color:#18212f}
+.field{margin-bottom:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fabric-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid #cfd7e2;border-radius:9px;background:#fff}.fabric-options label{display:flex;align-items:center;gap:7px;margin:0;font-weight:400;color:#243247}.fabric-options input{width:auto;margin:0}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1}
+.garment{padding:13px;margin:9px 0}.garment-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.garment strong{font-size:15px}.meta{font-size:12px;color:#6c7788;margin-top:5px}
+.pill{font-size:11px;padding:4px 8px;background:#eef2f7;border-radius:20px;white-space:nowrap}
+.garment .actions{margin-top:11px}.garment .actions button{padding:8px;font-size:12px}
+.empty{padding:24px;text-align:center;color:#778294;background:#f7f9fb;border-radius:11px}
+.hint{font-size:12px;line-height:1.5;color:#657184;margin-top:8px}
+.machine{padding:15px;margin:12px 0}.machine h3{margin:0 0 10px;font-size:17px}
+.machine .setting{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #edf0f4;font-size:14px}
+.machine ul{margin:10px 0 0;padding-right:20px}.warning{background:#fff8e8;border:1px solid #f0dfb4;padding:11px;border-radius:10px;font-size:12px;line-height:1.5;color:#6d5420}
+.hidden{display:none!important}
+@media(max-width:480px){body{padding:15px 10px}.grid{grid-template-columns:1fr 1fr}.tabs button{padding:10px 5px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+<h1>מנהל הכביסה שלי</h1>
+<div class="sub">מאגר בגדים אישי ותכנון חלוקה למכונות · AEG 7000 LAVAMAT</div>
+</header>
+<div class="stats">
+ <div class="stat"><strong id="libraryCount">0</strong><span>בגדים שמורים</span></div>
+ <div class="stat"><strong id="basketCount">0</strong><span>בסל הכביסה</span></div>
+ <div class="stat"><strong id="machineCount">—</strong><span>מכונות מחושבות</span></div>
+</div>
+<nav class="tabs">
+ <button class="active" data-tab="add">הוספת בגד</button>
+ <button data-tab="library">המאגר שלי</button>
+ <button data-tab="basket">סל הכביסה</button>
+</nav>
+
+<section id="add" class="panel">
+<h2 id="formTitle">הוספת בגד חדש</h2>
+<div class="field"><label for="name">שם הבגד</label><input id="name" placeholder="למשל: חולצת פליז צבאית"></div>
+<div class="grid">
+ <div class="field"><label>סוגי הבד (אפשר לבחור כמה)</label><div id="fabricOptions" class="fabric-options">
+  <label><input type="checkbox" name="fabric" value="cotton" checked>כותנה</label><label><input type="checkbox" name="fabric" value="linen">פשתן</label><label><input type="checkbox" name="fabric" value="polyester">פוליאסטר</label><label><input type="checkbox" name="fabric" value="nylon">ניילון</label><label><input type="checkbox" name="fabric" value="silk">משי</label><label><input type="checkbox" name="fabric" value="wool">צמר</label><label><input type="checkbox" name="fabric" value="denim">ג'ינס</label><label><input type="checkbox" name="fabric" value="fleece">פליז</label><label><input type="checkbox" name="fabric" value="elastane">אלסטן / לייקרה</label><label><input type="checkbox" name="fabric" value="blend">תערובת לא ידועה</label>
+ </div><div class="hint">יש לסמן את כל סוגי הסיבים שמרכיבים את הבגד. אם ההרכב אינו ידוע, יש לבחור גם „תערובת לא ידועה”.</div></div>
+ <div class="field"><label for="color">צבע</label><select id="color">
+  <option value="white">לבן</option><option value="light">בהיר</option><option value="dark" selected>כהה</option><option value="colorful">צבעוני</option>
+ </select></div>
+ <div class="field"><label for="age">מצב הבגד</label><select id="age"><option value="new">חדש</option><option value="old" selected>ישן / מכובס</option></select></div>
+ <div class="field"><label for="thickness">עובי הבד</label><select id="thickness"><option value="thin">דק</option><option value="regular" selected>רגיל</option><option value="thick">עבה</option></select></div>
+</div>
+<div class="field"><label for="category">תיאור / סוג הפריט</label><select id="category">
+<option value="clothing">בגדים יומיומיים</option>
+<option value="towels">מגבות</option>
+<option value="bedding">מצעים / סדינים / ציפיות</option>
+<option value="duvet">פוך / שמיכת פוך</option>
+<option value="blanket">שמיכות</option>
+<option value="sports">בגדי ספורט</option>
+<option value="other">פריט אחר</option>
+</select><div class="hint">סוג הפריט משפיע על התוכנית, הטמפרטורה, הסחיטה ועל האפשרות לכבס אותו יחד עם פריטים אחרים.</div></div>
+<div class="field"><label for="special">טיפול מיוחד</label><select id="special"><option value="none">ללא טיפול מיוחד ידוע</option><option value="separate">דורש הפרדה</option></select>
+<div class="hint">אפשר להרחיב בהמשך את מאפייני הטיפול המיוחד. הוראות התווית גוברות על המלצות כלליות.</div></div>
+<div class="actions"><button class="primary" id="saveBtn">שמור בגד במאגר</button><button id="basketOnlyBtn">הוסף לסל בלבד</button><button id="cancelEdit" class="hidden">ביטול עריכה</button></div>
+</section>
+
+<section id="library" class="panel hidden">
+<h2>מאגר הבגדים האישי</h2><div id="libraryList"></div>
+</section>
+
+<section id="basket" class="panel hidden">
+<h2>הבגדים לכביסה הנוכחית</h2><div id="basketList"></div>
+<div class="field" style="margin-top:14px"><label for="mode">מדיניות חלוקה</label><select id="mode"><option value="strict">שמרנית – הפרדה מחמירה</option><option value="flex">גמישה – מאפשרת שילובים נוספים</option></select></div>
+<div class="actions"><button class="primary" id="calculateBtn">חשב חלוקה למכונות</button><button id="clearBasket">רוקן סל</button></div>
+<div id="results"></div>
+</section>
+<div class="warning">החישוב הוא כלי עזר ראשוני, לא תחליף להוראות הטיפול שעל תווית הבגד. כללי התאימות המובנים הם שמרניים אך אינם מאגר מקצועי מאומת; בפריטים יקרים, עדינים או בעלי תווית מיוחדת יש לפעול לפי הוראות היצרן.</div>
+</div>
+<script>
+const KEY='laundry-planner-v1';
+const fabrics={cotton:'כותנה',linen:'פשתן',polyester:'פוליאסטר',nylon:'ניילון',silk:'משי',wool:'צמר',denim:"ג'ינס",fleece:'פליז',elastane:'אלסטן / לייקרה',blend:'תערובת בדים'};
+const colors={white:'לבן',light:'בהיר',dark:'כהה',colorful:'צבעוני'};
+const thicknesses={thin:'דק',regular:'רגיל',thick:'עבה'};
+const categories={clothing:'בגדים יומיומיים',towels:'מגבות',bedding:'מצעים',duvet:'פוך / שמיכת פוך',blanket:'שמיכות',sports:'בגדי ספורט',other:'פריט אחר'};
+const profiles={
+ cotton:[['COTTONS',30,800],['COTTONS',40,800],['COTTONS',60,800]],
+ linen:[['COTTONS',30,600],['COTTONS',40,600]],
+ polyester:[['SYNTHETICS',30,600],['SYNTHETICS',40,600]],
+ nylon:[['SYNTHETICS',30,400],['SYNTHETICS',30,600]],
+ silk:[['DELICATES',30,400]],wool:[['WOOL/SILK',30,400]],
+ denim:[['JEANS',30,600],['JEANS',40,800]],
+ fleece:[['SYNTHETICS',30,600]],elastane:[['SYNTHETICS',30,400],['SYNTHETICS',30,600]],
+ blend:[['SYNTHETICS',30,600]]
+};
+let data=loadData(),editId=null,activeTab='add',lastPlan=null;
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{library:[],basket:[]}}catch(e){return {library:[],basket:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function garmentFabrics(x){return Array.isArray(x.fabrics)&&x.fabrics.length?x.fabrics:(x.fabric?[x.fabric]:['blend'])}
+function garmentMeta(x){return `${categories[x.category||'clothing']} · ${garmentFabrics(x).map(f=>fabrics[f]||fabrics.blend).join(' + ')} · ${colors[x.color]} · ${x.age==='new'?'חדש':'ישן'} · ${thicknesses[x.thickness]}`}
+function setTab(tab){activeTab=tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['add','library','basket'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==tab));}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+function setSelectedFabrics(values){document.querySelectorAll('input[name="fabric"]').forEach(el=>el.checked=values.includes(el.value))}
+function selectedFabrics(){return [...document.querySelectorAll('input[name="fabric"]:checked')].map(el=>el.value)}
+function resetForm(){editId=null;['name'].forEach(id=>document.getElementById(id).value='');setSelectedFabrics(['cotton']);document.getElementById('color').value='dark';document.getElementById('age').value='old';document.getElementById('thickness').value='regular';document.getElementById('special').value='none';document.getElementById('category').value='clothing';document.getElementById('formTitle').textContent='הוספת בגד חדש';document.getElementById('saveBtn').textContent='שמור בגד במאגר';document.getElementById('basketOnlyBtn').classList.remove('hidden');document.getElementById('cancelEdit').classList.add('hidden')}
+function nextGarmentId(){return Math.max(0,...data.library.map(x=>Number(x.id)||0),...data.basket.map(x=>Number(x.id)||0))+1}
+function readFormGarment(id){const selected=selectedFabrics();return {id,name:document.getElementById('name').value.trim(),fabrics:selected.length?selected:['blend'],fabric:selected[0]||'blend',color:document.getElementById('color').value,age:document.getElementById('age').value,thickness:document.getElementById('thickness').value,special:document.getElementById('special').value,category:document.getElementById('category').value}}
+function addBasketOnly(){const name=document.getElementById('name').value.trim();if(!name){alert('יש להזין שם לבגד');return}if(editId){alert('במצב עריכה יש לשמור את השינויים במאגר.');return}data.basket.push(readFormGarment(nextGarmentId()));lastPlan=null;resetForm();persist();setTab('basket')}
+function saveGarment(){const name=document.getElementById('name').value.trim();if(!name){alert('יש להזין שם לבגד');return}
+const selected=selectedFabrics();const item={id:editId||nextGarmentId(),name,fabrics:selected.length?selected:['blend'],fabric:selected[0]||'blend',color:document.getElementById('color').value,age:document.getElementById('age').value,thickness:document.getElementById('thickness').value,special:document.getElementById('special').value,category:document.getElementById('category').value};
+if(editId){data.library=data.library.map(x=>x.id===editId?item:x);data.basket=data.basket.map(x=>x.id===editId?item:x)}else data.library.push(item);
+resetForm();persist();setTab('library')}
+function editGarment(id){const x=data.library.find(y=>y.id===id);if(!x)return;editId=id;
+document.getElementById('name').value=x.name;setSelectedFabrics(garmentFabrics(x));for(const k of ['color','age','thickness','special'])document.getElementById(k).value=x[k];document.getElementById('category').value=x.category||'clothing';
+document.getElementById('formTitle').textContent='עריכת בגד שמור';document.getElementById('saveBtn').textContent='עדכן בגד שמור';document.getElementById('basketOnlyBtn').classList.add('hidden');document.getElementById('cancelEdit').classList.remove('hidden');setTab('add')}
+function addBasket(id){if(!data.basket.some(x=>x.id===id)){const x=data.library.find(y=>y.id===id);if(x)data.basket.push(x);lastPlan=null;persist()}}
+function removeLibrary(id){if(!confirm('למחוק את הבגד מהמאגר וגם מסל הכביסה?'))return;data.library=data.library.filter(x=>x.id!==id);data.basket=data.basket.filter(x=>x.id!==id);lastPlan=null;persist()}
+function removeBasket(id){data.basket=data.basket.filter(x=>x.id!==id);lastPlan=null;persist()}
+function render(){document.getElementById('libraryCount').textContent=data.library.length;document.getElementById('basketCount').textContent=data.basket.length;document.getElementById('machineCount').textContent=lastPlan?lastPlan.length:'—';
+const lib=document.getElementById('libraryList');lib.innerHTML=data.library.length?data.library.map(x=>`<div class="garment"><div class="garment-top"><strong>${esc(x.name)}</strong><span class="pill">${colors[x.color]}</span></div><div class="meta">${garmentMeta(x)}</div><div class="actions"><button class="primary" ${data.basket.some(y=>y.id===x.id)?'disabled':''} onclick="addBasket(${x.id})">${data.basket.some(y=>y.id===x.id)?'כבר בסל':'הוסף לסל'}</button><button onclick="editGarment(${x.id})">עריכה</button><button class="danger" onclick="removeLibrary(${x.id})">מחיקה</button></div></div>`).join(''):'<div class="empty">עדיין לא שמרת בגדים במאגר.</div>';
+const basket=document.getElementById('basketList');basket.innerHTML=data.basket.length?data.basket.map(x=>`<div class="garment"><div class="garment-top"><strong>${esc(x.name)}</strong><span class="pill">${colors[x.color]}</span></div><div class="meta">${garmentMeta(x)}${data.library.some(y=>y.id===x.id)?'':' · <strong>לא נשמר במאגר</strong>'}</div><div class="actions"><button class="danger" onclick="removeBasket(${x.id})">הסר מהסל</button></div></div>`).join(''):'<div class="empty">הסל ריק. הוסף בגדים מתוך המאגר.</div>';
+document.getElementById('calculateBtn').disabled=!data.basket.length;document.getElementById('clearBasket').disabled=!data.basket.length;renderResults()}
+function categoryOf(x){return x.category||'clothing'}
+function intersectProfiles(base,fs){
+ if(!fs.length||fs.includes('blend'))return [];
+ return base.filter(p=>fs.every(f=>(profiles[f]||[]).some(q=>q.join('|')===p.join('|'))));
+}
+function getProfiles(x){
+ const c=categoryOf(x), fs=garmentFabrics(x);
+ // פריטים נפחיים ותכליתיים מקבלים תוכנית ייעודית, אך רק להרכב מוכר ומתאים.
+ if(c==='duvet') return fs.some(f=>['blend','wool','silk'].includes(f)) ? [] : [['DUVET',40,800]];
+ if(c==='towels') return intersectProfiles([['COTTONS',60,800],['COTTONS',40,800]],fs);
+ if(c==='bedding') return intersectProfiles([['COTTONS',40,800],['COTTONS',60,800]],fs);
+ if(c==='blanket') {
+  if(fs.includes('blend')) return [];
+  const base=(profiles[fs[0]]||[]).filter(p=>p[1]===30);
+  return intersectProfiles(base,fs);
+ }
+ if(c==='sports') return intersectProfiles([['SYNTHETICS',30,600],['SYNTHETICS',40,600]],fs);
+ return intersectProfiles(profiles[fs[0]]||[],fs);
+}
+function compatible(a,b,mode){
+ const ca=categoryOf(a),cb=categoryOf(b),af=garmentFabrics(a),bf=garmentFabrics(b);
+ if(a.special==='separate'||b.special==='separate')return false;
+ // פוך מכבסים בנפרד כדי לאפשר תנועה ונפח מתאימים בתוף.
+ if(ca==='duvet'||cb==='duvet')return false;
+ // קבוצות פריטים בעלות עומס/מוך/שימוש שונה נשמרות בנפרד.
+ if(ca!==cb)return false;
+ if(a.age==='new'||b.age==='new')return false;
+ if(a.color!==b.color)return false;
+ if(af.includes('blend')||bf.includes('blend'))return false;
+ const delicate=['silk','wool'];
+ if(af.some(f=>delicate.includes(f))||bf.some(f=>delicate.includes(f)))return af.length===1&&bf.length===1&&af[0]===bf[0];
+ if((af.includes('fleece')&&bf.some(f=>['cotton','denim'].includes(f)))||(bf.includes('fleece')&&af.some(f=>['cotton','denim'].includes(f))))return false;
+ if(mode==='strict' && ((a.thickness==='thin'&&b.thickness==='thick')||(a.thickness==='thick'&&b.thickness==='thin')))return false;
+ return true;
+}
+function commonProfiles(group){
+ if(!group.length)return [];
+ return getProfiles(group[0]).filter(p=>group.slice(1).every(x=>getProfiles(x).some(q=>q.join('|')===p.join('|'))));
+}
+function validGroup(group,mode){return group.every((a,i)=>group.slice(i+1).every(b=>compatible(a,b,mode)))&&commonProfiles(group).length>0}
+function optimize(items,mode){
+ const profileCount=x=>commonProfiles([x]).length;const sorted=[...items].sort((a,b)=>profileCount(a)-profileCount(b));
+ const greedy=[];for(const x of sorted){const bin=greedy.find(g=>validGroup([...g,x],mode));if(bin)bin.push(x);else greedy.push([x])}
+ let best=greedy.map(g=>[...g]),bins=[],nodes=0,limit=250000;
+ if(sorted.length<=18){function dfs(i){if(++nodes>limit||bins.length>=best.length)return;if(i===sorted.length){best=bins.map(g=>[...g]);return}
+ const x=sorted[i],seen=new Set();for(const g of bins){const signature=g.map(y=>categoryOf(y)+'|'+garmentFabrics(y).join('+')+'|'+y.color+'|'+y.age+'|'+y.thickness+'|'+y.special).sort().join(';');if(seen.has(signature))continue;seen.add(signature);if(validGroup([...g,x],mode)){g.push(x);dfs(i+1);g.pop()}}
+ bins.push([x]);dfs(i+1);bins.pop()}
+ dfs(0)}
+ return best.map(g=>{const choices=commonProfiles(g).sort((a,b)=>a[1]-b[1]||a[2]-b[2]);const p=choices[0];return {items:g,program:p?.[0],temp:p?.[1],spin:p?.[2]}})
+}
+function calculate(){lastPlan=optimize(data.basket,document.getElementById('mode').value);render()}
+function softenerAdvice(items){
+ const fabricsInLoad=[...new Set(items.flatMap(garmentFabrics))];
+ const cats=[...new Set(items.map(categoryOf))];
+ if(cats.some(c=>['towels','bedding','duvet','blanket','sports'].includes(c)))return {label:'עדיף ללא מרכך',detail:'במגבות, מצעים מסוימים, פוך, שמיכות ובגדי ספורט מרכך עלול להפחית ספיגה או לפגוע בתכונות הבד. יש לפעול לפי התווית.'};
+ const avoid=['silk','wool','fleece','elastane'];
+ if(fabricsInLoad.some(f=>avoid.includes(f))){
+  return {label:'לא להוסיף מרכך',detail:'במכונה זו יש משי, צמר, פליז או אלסטן/לייקרה. מרכך עלול לפגוע בתכונות הסיבים.'};
+ }
+ if(fabricsInLoad.includes('blend')){
+  return {label:'רק אם תווית הבגד מתירה',detail:'הרכב התערובת אינו ידוע במדויק, לכן עדיף להימנע ממרכך אלא אם תווית הטיפול מתירה זאת.'};
+ }
+ return {label:'אפשר להוסיף מרכך',detail:'לפי סוגי הבדים שהוזנו אין מניעה כללית. בבגדי ספורט מנדפי זיעה, מגבות ומיקרופייבר יש להימנע ממרכך אלא אם התווית מתירה זאת.'};
+}
+function renderResults(){const el=document.getElementById('results');if(!lastPlan){el.innerHTML='';return}
+el.innerHTML='<h2 style="margin-top:20px">תוצאות החלוקה</h2><p><strong>'+lastPlan.length+' מכונות</strong></p>'+lastPlan.map((m,i)=>{const soft=softenerAdvice(m.items);return `<div class="machine"><h3>מכונה ${i+1}</h3>${m.program?`<div class="setting"><span>תוכנית</span><strong>${m.program}</strong></div><div class="setting"><span>טמפרטורה</span><strong>${m.temp}°C</strong></div><div class="setting"><span>סחיטה</span><strong>${m.spin} סל"ד</strong></div>`:'<div class="warning">לא נמצאה תוכנית משותפת במאגר. נדרשת בדיקת תוויות והחלטה נפרדת.</div>'}<div class="setting"><span>מרכך</span><strong>${soft.label}</strong></div><div class="hint">${soft.detail}</div><ul>${m.items.map(x=>'<li>'+esc(x.name)+' <span class="meta">('+esc(categories[categoryOf(x)])+')</span></li>').join('')}</ul></div>`}).join('')+'<div class="hint">החלוקה מתחשבת בסוג הפריט, בהרכב הסיבים, בצבע, בגיל הבגד ובעובי. פוך מופרד; מגבות, מצעים, שמיכות, בגדים יומיומיים ובגדי ספורט אינם מעורבבים בין הקטגוריות. אם מספר הפריטים גדול, החיפוש מוגבל בזמן ולכן לא מובטח מינימום מתמטי גלובלי. המלצת המרכך כללית בלבד; הוראות התווית גוברות עליה.</div>'}
+document.getElementById('saveBtn').addEventListener('click',saveGarment);
+document.getElementById('basketOnlyBtn').addEventListener('click',addBasketOnly);
+document.getElementById('cancelEdit').addEventListener('click',resetForm);
+document.getElementById('calculateBtn').addEventListener('click',calculate);
+document.getElementById('clearBasket').addEventListener('click',()=>{data.basket=[];lastPlan=null;persist()});
+render();
+</script>
+</body>
+</html>
